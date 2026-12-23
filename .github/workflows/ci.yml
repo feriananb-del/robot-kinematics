@@ -21,3 +21,22 @@ jobs:
         run: ruff check .
       - name: Unit test (pytest)
         run: pytest -v
+  coverage:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instal dependensi
+        run: pip install -r requirements-dev.txt pytest-cov
+      - name: Jalankan tes dengan pelaporan cakupan
+        run: pytest --cov=diffdrive --cov-report=xml --cov-report=term-missing
+      - name: Unggah laporan cakupan sebagai artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: coverage.xml
+          if-no-files-found: error
+          retention-days: 7
